@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الـ 30 يوم للبطلة جوجو | أول متوسط</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tajawal & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        tajawal: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            purple: '#7C3AED',
+                            lightPurple: '#EDE9FE',
+                            pink: '#EC4899',
+                            teal: '#14B8A6',
+                            gold: '#F59E0B',
+                            bg: '#F8F7FC'
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-6px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', 'Tajawal', sans-serif;
+            background-color: #F8F7FC;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(124, 58, 237, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(236, 72, 153, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(20, 184, 166, 0.08) 0px, transparent 50%);
+            min-height: 100vh;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+        .day-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .day-card:hover:not(.locked-day) {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(124, 58, 237, 0.2);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Print Styles for Certificate */
+        @media print {
+            body * { visibility: hidden; }
+            #certificateContent, #certificateContent * { visibility: visible; }
+            #certificateContent {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased pb-12">
+
+    <!-- Navbar / Header -->
+    <header class="sticky top-0 z-30 glass-card border-b border-purple-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-purple-600 via-pink-500 to-amber-400 flex items-center justify-center text-white shadow-md shadow-purple-200 animate-float">
+                    <i class="fa-solid fa-crown text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-base sm:text-xl font-extrabold bg-gradient-to-r from-purple-700 to-pink-600 bg-clip-text text-transparent leading-tight">
+                        تحدي الـ 30 يوم للبطلة جوجو
+                    </h1>
+                    <p class="text-xs text-slate-500 font-semibold">الصف الأول المتوسط • نحو التميز والـ 2000 روبوكس 💎</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openCertificateModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-award"></i>
+                    <span>الشهادة</span>
+                </button>
+                <button onclick="openPinModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-lock text-purple-600"></i>
+                    <span>ولي الأمر</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 pt-6 space-y-6">
+
+        <!-- Hero Dashboard / Stats Summary -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left: Score & Quick Stats -->
+            <div class="lg:col-span-5 glass-card rounded-3xl p-5 shadow-lg shadow-purple-100/50 border border-purple-100 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold mb-1">
+                            <i class="fa-solid fa-sparkles"></i> أهلاً بالبطلة
+                        </span>
+                        <h2 id="studentNameDisplay" class="text-2xl font-black text-slate-800">جوجو 🌟</h2>
+                    </div>
+                    <!-- Circular Percentage Badge -->
+                    <div class="relative w-20 h-20 flex items-center justify-center rounded-full bg-gradient-to-br from-purple-600 to-pink-500 p-1 shadow-md shadow-pink-200">
+                        <div class="w-full h-full bg-white rounded-full flex flex-col items-center justify-center">
+                            <span id="totalPercentText" class="text-2xl font-black text-purple-700 leading-none">0%</span>
+                            <span class="text-[10px] font-bold text-slate-400">النسبة</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Mini KPI Cards -->
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div class="bg-purple-50/80 rounded-2xl p-3 text-center border border-purple-100">
+                        <i class="fa-solid fa-star text-amber-500 text-lg mb-1"></i>
+                        <div class="text-lg font-black text-slate-800"><span id="totalScoreText">0</span><span class="text-xs text-slate-400">/100</span></div>
+                        <div class="text-[11px] font-bold text-slate-500">مجموع الدرجات</div>
+                    </div>
+                    <div class="bg-teal-50/80 rounded-2xl p-3 text-center border border-teal-100">
+                        <i class="fa-solid fa-calendar-check text-teal-600 text-lg mb-1"></i>
+                        <div class="text-lg font-black text-slate-800"><span id="completedDaysText">0</span><span class="text-xs text-slate-400">/30</span></div>
+                        <div class="text-[11px] font-bold text-slate-500">أيام موثقة</div>
+                    </div>
+                    <div class="bg-pink-50/80 rounded-2xl p-3 text-center border border-pink-100">
+                        <i class="fa-solid fa-life-ring text-pink-500 text-lg mb-1"></i>
+                        <div class="text-lg font-black text-slate-800"><span id="hintsLeftText">2</span><span class="text-xs text-slate-400">/2</span></div>
+                        <div class="text-[11px] font-bold text-slate-500">بطاقات النجدة</div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                    <div class="flex items-center gap-1.5 text-orange-600">
+                        <i class="fa-solid fa-fire text-sm"></i>
+                        <span>سلسلة الالتزام: <span id="streakText">0</span> أيام</span>
+                    </div>
+                    <button onclick="openCertificateModal()" class="sm:hidden text-amber-600 underline cursor-pointer">عرض الشهادة</button>
+                </div>
+            </div>
+
+            <!-- Right: Rewards Progress Tracker -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-5 shadow-lg shadow-purple-100/50 border border-purple-100 flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-800 flex items-center gap-2">
+                            <i class="fa-solid fa-gift text-pink-500"></i>
+                            خريطة المكافآت الشهرية
+                        </h3>
+                        <span id="nextRewardBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 border border-teal-200">
+                            باقي 85 درجة للبرونزي
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-5">كل ما أتممتِ تحدياً يومياً وحللتِ الاختبار، اقتربتِ أكثر من الجائزة الكبرى! 🎉</p>
+
+                    <!-- Progress Bar with Milestones -->
+                    <div class="relative pt-2 pb-8 px-1">
+                        <div class="h-4 w-full bg-slate-200 rounded-full overflow-hidden shadow-inner">
+                            <div id="rewardsProgressBar" class="h-full bg-gradient-to-l from-purple-600 via-pink-500 to-amber-400 transition-all duration-700 rounded-full" style="width: 0%;"></div>
+                        </div>
+                        <!-- Milestone 85% -->
+                        <div class="absolute top-0" style="right: 85%; transform: translateX(50%);">
+                            <div class="w-8 h-8 -mt-1 rounded-full bg-amber-100 border-2 border-amber-500 flex items-center justify-center text-amber-700 shadow-sm text-xs font-black">85</div>
+                        </div>
+                        <!-- Milestone 90% -->
+                        <div class="absolute top-0" style="right: 90%; transform: translateX(50%);">
+                            <div class="w-8 h-8 -mt-1 rounded-full bg-slate-100 border-2 border-slate-500 flex items-center justify-center text-slate-700 shadow-sm text-xs font-black">90</div>
+                        </div>
+                        <!-- Milestone 100% -->
+                        <div class="absolute top-0" style="right: 100%; transform: translateX(20%);">
+                            <div class="w-8 h-8 -mt-1 rounded-full bg-yellow-100 border-2 border-yellow-500 flex items-center justify-center text-yellow-700 shadow-sm text-xs">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3 Reward Cards -->
+                <div class="grid grid-cols-3 gap-2.5 sm:gap-3 mt-1">
+                    <!-- Bronze -->
+                    <div id="tierBronze" class="rounded-2xl p-3 border-2 border-slate-200 bg-slate-50 text-center transition-all">
+                        <div class="text-xl mb-1">🥉</div>
+                        <div class="text-xs font-extrabold text-amber-800">المستوى البرونزي</div>
+                        <div class="text-sm sm:text-base font-black text-slate-800 my-0.5">50 ريال</div>
+                        <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 inline-block">85 - 89 درجة</div>
+                    </div>
+                    <!-- Silver -->
+                    <div id="tierSilver" class="rounded-2xl p-3 border-2 border-slate-200 bg-slate-50 text-center transition-all">
+                        <div class="text-xl mb-1">🥈</div>
+                        <div class="text-xs font-extrabold text-slate-600">المستوى الفضي</div>
+                        <div class="text-sm sm:text-base font-black text-slate-800 my-0.5">100 ريال</div>
+                        <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 inline-block">90 - 99 درجة</div>
+                    </div>
+                    <!-- Gold -->
+                    <div id="tierGold" class="rounded-2xl p-3 border-2 border-slate-200 bg-slate-50 text-center transition-all">
+                        <div class="text-xl mb-1">👑</div>
+                        <div class="text-xs font-extrabold text-yellow-700">المستوى الذهبي</div>
+                        <div class="text-sm sm:text-base font-black text-purple-700 my-0.5">2000 روبوكس</div>
+                        <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800 inline-block">100 درجة كاملة</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Info Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white/80 rounded-2xl px-4 py-3 border border-purple-100 shadow-sm text-xs sm:text-sm">
+            <div class="flex items-center gap-2 text-slate-700 font-semibold">
+                <i class="fa-solid fa-circle-info text-purple-600"></i>
+                <span>الأيام العادية (28 يوم) = <strong>3 درجات</strong> لليوم | يوما التحدي الشامل (15 و 30) = <strong>8 درجات</strong> لليوم.</span>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-bold">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span> موثق ومغلق</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-purple-600 inline-block"></span> متاح</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-slate-300 inline-block"></span> مغلق</span>
+            </div>
+        </div>
+
+        <!-- 30-Day Grid -->
+        <section>
+            <div id="daysGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4">
+                <!-- Cards generated dynamically by JS -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="max-w-6xl mx-auto px-4 mt-10 text-center space-y-2.5">
+        <p class="text-xs text-slate-400 font-semibold">
+            تم تصميم تطبيق تحدي الـ 30 يوم للبطلة جوجو • يتم توثيق الدرجات تلقائياً في جهازك
+        </p>
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-purple-100 shadow-sm text-xs sm:text-sm font-bold text-slate-700">
+            <i class="fa-solid fa-code text-purple-600"></i>
+            <span>تم انشاء هذا البرنامج بواسطة <span class="bg-gradient-to-l from-purple-700 to-pink-600 bg-clip-text text-transparent font-black tracking-wide">iD7m</span></span>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL: PIN PROTECTION (0780) ==================== -->
+    <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center space-y-4 border border-purple-100">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center text-2xl">
+                <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-800">دخول ولي الأمر</h3>
+                <p class="text-xs text-slate-500 font-semibold mt-1">الرجاء إدخال الرمز السري (PIN) للمتابعة</p>
+            </div>
+            <input type="password" id="parentPinInput" maxlength="4" inputmode="numeric" placeholder="••••"
+                onkeydown="if(event.key==='Enter') verifyParentPin()"
+                class="w-full text-center text-2xl tracking-[0.5em] font-black py-3 rounded-2xl border-2 border-slate-200 focus:border-purple-500 focus:outline-none">
+            <p id="pinErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 py-2 rounded-xl border border-rose-200">
+                الرمز السري غير صحيح! هذه اللوحة مخصصة لولي الأمر فقط.
+            </p>
+            <div class="flex gap-2">
+                <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition cursor-pointer">
+                    إلغاء
+                </button>
+                <button onclick="verifyParentPin()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm transition cursor-pointer">
+                    دخول
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: DAILY CHALLENGE ==================== -->
+    <div id="challengeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden border border-purple-100">
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-l from-purple-700 via-purple-600 to-pink-500 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div id="modalDayBadge" class="w-11 h-11 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center font-black text-lg">
+                        1
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span id="modalSubjectBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/25">رياضيات</span>
+                            <span id="modalPointsBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950">3 درجات</span>
+                            <span id="modalLockBadge" class="hidden text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-400 text-emerald-950">
+                                <i class="fa-solid fa-lock ml-1"></i>موثق ومغلق
+                            </span>
+                        </div>
+                        <h3 id="modalTitle" class="text-lg font-extrabold mt-0.5">تحدي اليوم الأول</h3>
+                    </div>
+                </div>
+                <button onclick="closeChallengeModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto custom-scrollbar space-y-5 flex-1">
+                <!-- Task Section -->
+                <div class="bg-purple-50 rounded-2xl p-4 border border-purple-100">
+                    <h4 class="font-extrabold text-purple-900 text-sm mb-1.5 flex items-center gap-2">
+                        <i class="fa-solid fa-book-open text-purple-600"></i>
+                        المهمة المدرسية اليومية
+                    </h4>
+                    <p id="modalTaskText" class="text-sm text-slate-700 leading-relaxed mb-3 font-medium"></p>
+                    <label id="taskCheckboxLabel" class="flex items-center gap-3 p-3 bg-white rounded-xl border-2 border-purple-200 cursor-pointer hover:bg-purple-50/50 transition select-none">
+                        <input type="checkbox" id="taskCompletedCheckbox" class="w-5 h-5 accent-purple-600 rounded cursor-pointer">
+                        <span class="text-sm font-bold text-slate-800">
+                            أنجزت المهمة اليومية وذاكرت الدرس بتركيز ✅
+                            <span id="taskPointsLabel" class="text-purple-600 text-xs mr-1">(+1 درجة)</span>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Quiz Section -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-pink-500"></i>
+                            الاختبار القصير السريع
+                        </h4>
+                        <button id="useHintBtn" onclick="useHintCard()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 border border-amber-300 text-xs font-bold transition cursor-pointer">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <span>بطاقة نجدة (<span id="modalHintsLeft">2</span> متاحة)</span>
+                        </button>
+                    </div>
+
+                    <!-- Hint Box (Hidden until used) -->
+                    <div id="hintBox" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-start gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-500 mt-0.5"></i>
+                        <span id="hintText"></span>
+                    </div>
+
+                    <!-- Questions Container -->
+                    <div id="quizContainer" class="space-y-4">
+                        <!-- Questions injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Result Feedback Box (Shown after submit or if previously documented) -->
+                <div id="resultFeedbackBox" class="hidden p-4 rounded-2xl border text-center space-y-2.5">
+                    <div id="resultEmoji" class="text-4xl">🎉</div>
+                    <h4 id="resultTitle" class="text-lg font-black"></h4>
+                    <p id="resultDetails" class="text-sm font-semibold"></p>
+                    <p id="resultTimestamp" class="text-[11px] font-bold opacity-75"></p>
+                    <div class="pt-2">
+                        <a id="whatsappShareBtn" href="#" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm shadow-md shadow-emerald-200 transition">
+                            <i class="fa-brands fa-whatsapp text-lg"></i>
+                            <span>إرسال النتيجة لولي الأمر</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-3">
+                <button onclick="closeChallengeModal()" class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-sm transition cursor-pointer">
+                    إغلاق
+                </button>
+                <button id="submitChallengeBtn" onclick="submitDayChallenge()" class="flex-1 sm:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-l from-purple-600 to-pink-500 hover:from-purple-700 hover:to-pink-600 text-white font-extrabold text-sm shadow-md shadow-purple-200 transition cursor-pointer">
+                    <i class="fa-solid fa-lock ml-1.5"></i> تسليم وتوثيق وإغلاق الاختبار
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PARENT MODE ==================== -->
+    <div id="parentModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="bg-slate-800 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-amber-400 text-xl"></i>
+                    <h3 class="text-lg font-extrabold">لوحة تحكم ولي الأمر</h3>
+                </div>
+                <button onclick="closeParentModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scrollbar space-y-5">
+                <!-- Student Name -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">اسم الطالبة (يظهر في الواجهة والشهادة):</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="parentStudentNameInput" placeholder="مثلاً: جوجو" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-purple-500">
+                        <button onclick="saveStudentName()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer">حفظ</button>
+                    </div>
+                </div>
+
+                <!-- Unlock All Toggle -->
+                <div class="flex items-center justify-between p-3.5 rounded-2xl bg-purple-50 border border-purple-100">
+                    <div>
+                        <div class="text-sm font-extrabold text-purple-900">فتح جميع الأيام للمعاينة اليدوية</div>
+                        <div class="text-xs text-purple-700/80">تفعيل هذا الخيار يسمح لولي الأمر بفتح أي يوم يدوياً</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="unlockAllToggle" onchange="toggleUnlockAll(this.checked)" class="sr-only peer">
+                        <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-[-100%] peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                    </label>
+                </div>
+
+                <!-- Bonus Points -->
+                <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                    <div class="text-sm font-extrabold text-amber-900 mb-1">مكافأة درجات إضافية (بونص ولي الأمر)</div>
+                    <div class="flex items-center gap-2">
+                        <input type="number" id="bonusPointsInput" min="0" max="20" class="w-24 px-3 py-1.5 rounded-xl border border-amber-300 text-sm font-bold text-center">
+                        <button onclick="saveBonusPoints()" class="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer">تطبيق البونص</button>
+                        <span class="text-xs text-amber-800 font-semibold">(الحد الأعلى للمجموع 100)</span>
+                    </div>
+                </div>
+
+                <!-- Quick Report Table -->
+                <div>
+                    <h4 class="text-sm font-extrabold text-slate-800 mb-2">ملخص الدرجات الموثقة</h4>
+                    <div class="max-h-40 overflow-y-auto custom-scrollbar border border-slate-200 rounded-xl">
+                        <table class="w-full text-xs text-right">
+                            <thead class="bg-slate-100 sticky top-0">
+                                <tr>
+                                    <th class="p-2 font-bold">اليوم</th>
+                                    <th class="p-2 font-bold">المادة</th>
+                                    <th class="p-2 font-bold">الدرجة</th>
+                                    <th class="p-2 font-bold">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="parentReportTableBody" class="divide-y divide-slate-100">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Reset Progress -->
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-between">
+                    <span class="text-xs text-rose-600 font-bold">بدء شهر جديد وتصفير جميع الدرجات:</span>
+                    <button onclick="askResetConfirmation()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+                        <i class="fa-solid fa-rotate-left ml-1"></i> إعادة ضبط التحدي
+                    </button>
+                </div>
+                <div id="resetConfirmBox" class="hidden p-3 rounded-xl bg-rose-100 border border-rose-300 text-center space-y-2">
+                    <p class="text-xs font-extrabold text-rose-900">هل أنت متأكد من تصفير جميع الدرجات وبطاقات النجدة؟</p>
+                    <div class="flex justify-center gap-2">
+                        <button onclick="confirmResetProgress()" class="px-4 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold cursor-pointer">نعم، ابدأ من جديد</button>
+                        <button onclick="document.getElementById('resetConfirmBox').classList.add('hidden')" class="px-4 py-1 rounded-lg bg-white text-slate-700 text-xs font-bold cursor-pointer">إلغاء</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: CERTIFICATE ==================== -->
+    <div id="certificateModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl overflow-hidden">
+            <div id="certificateContent" class="p-6 sm:p-8 text-center relative border-8 border-double border-amber-400 bg-gradient-to-b from-amber-50/50 via-white to-purple-50/50 m-2 rounded-2xl">
+                <div class="text-5xl mb-2">🏆</div>
+                <h2 class="text-2xl sm:text-3xl font-black text-purple-800 mb-1">شهادة إنجاز وتفوق</h2>
+                <p class="text-xs font-bold text-amber-600 tracking-wide mb-4">تحدي الـ 30 يوم للبطلة جوجو • الصف الأول المتوسط</p>
+
+                <p class="text-sm text-slate-600 font-semibold">تُمنح هذه الشهادة بكل فخر للبطلة:</p>
+                <div id="certStudentName" class="text-2xl sm:text-3xl font-black text-pink-600 my-2">جوجو</div>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-md mx-auto">
+                    لإتمامها التحديات المدرسية اليومية والاختبارات القصيرة بجد واجتهاد خلال الشهر، وتحقيقها النتيجة التالية:
+                </p>
+
+                <div class="my-5 flex items-center justify-center gap-4">
+                    <div class="px-5 py-3 rounded-2xl bg-purple-100 border border-purple-200">
+                        <div class="text-xs font-bold text-purple-700">المجموع النهائي</div>
+                        <div id="certScore" class="text-2xl font-black text-purple-900">0 / 100</div>
+                    </div>
+                    <div class="px-5 py-3 rounded-2xl bg-amber-100 border border-amber-300">
+                        <div class="text-xs font-bold text-amber-800">المكافأة المستحقة</div>
+                        <div id="certReward" class="text-lg sm:text-xl font-black text-amber-900">في الطريق للقمة!</div>
+                    </div>
+                </div>
+
+                <p class="text-xs font-bold text-slate-400 mt-4">توقيع ولي الأمر: _____________________</p>
+            </div>
+
+            <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-center gap-3">
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold cursor-pointer">
+                    <i class="fa-solid fa-print ml-1"></i> طباعة الشهادة
+                </button>
+                <button onclick="closeCertificateModal()" class="px-5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-sm font-bold cursor-pointer">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        const PARENT_PIN = "0780"; // الرقم السري لدخول لوحة ولي الأمر
+
+        // ==================== 30-DAY CURRICULUM DATA (1ST MIDDLE SCHOOL SA) ====================
+        // Scoring: 28 regular days * 3 pts = 84 pts. 2 boss days (15 & 30) * 8 pts = 16 pts. Total = 100 pts!
+        const challengesData = [
+            {
+                day: 1, subject: "رياضيات", color: "blue", maxPoints: 3, taskPoints: 1,
+                task: "حل واجب الرياضيات في الكتاب أو المنصة ومراجعة خطوات ترتيب العمليات الحسابية.",
+                hint: "في ترتيب العمليات: ابدئي دائماً بالأقواس، ثم الأسس، ثم الضرب والقسمة من اليمين لليسار.",
+                questions: [
+                    { q: "ما قيمة العبارة: 3 + 2 × 5 ؟", options: ["25", "13", "15"], correct: 1, explain: "نضرب أولاً (2×5=10) ثم نجمع 3 = 13" },
+                    { q: "أي مما يلي يُعد حلاً للمعادلة: س + 4 = 10 ؟", options: ["س = 5", "س = 6", "س = 14"], correct: 1, explain: "6 + 4 = 10" }
+                ]
+            },
+            {
+                day: 2, subject: "لغتي", color: "emerald", maxPoints: 3, taskPoints: 1,
+                task: "قراءة درس لغتي الخالدة وحل تدريب واحد على المبتدأ والخبر.",
+                hint: "الاسم الذي تبدأ به الجملة الاسمية يُسمى مبتدأ ويكون مرفوعاً دائماً.",
+                questions: [
+                    { q: "في جملة (الطالبةُ مجتهدةٌ)، ما إعراب كلمة الطالبةُ؟", options: ["فاعل مرفوع", "مبتدأ مرفوع", "مفعول به"], correct: 1, explain: "الجملة اسمية وكلمة الطالبة هي المبتدأ." },
+                    { q: "جمع كلمة (قلم) هو:", options: ["أقلام", "قلمان", "قلمون"], correct: 0, explain: "أقلام جمع تكسير." }
+                ]
+            },
+            {
+                day: 3, subject: "علوم", color: "teal", maxPoints: 3, taskPoints: 1,
+                task: "تلخيص خطوات الطريقة العلمية في دفتر العلوم مع حل الواجب اليومي.",
+                hint: "الفرضية هي تخمين علمي ذكي وقابل للاختبار.",
+                questions: [
+                    { q: "أول خطوة من خطوات الطريقة العلمية هي:", options: ["الملاحظة وطرح السؤال", "الاستنتاج", "التجربة"], correct: 0, explain: "نبدأ بالملاحظة دائماً." },
+                    { q: "ما الوحدة الأساسية لبناء جسم الكائن الحي؟", options: ["النسيج", "الخلية", "العضو"], correct: 1, explain: "الخلية هي أصغر وحدة بناء في الكائن الحي." }
+                ]
+            },
+            {
+                day: 4, subject: "إنجليزي", color: "pink", maxPoints: 3, taskPoints: 1,
+                task: "حفظ 5 كلمات إنجليزية جديدة من الوحدة الحالية وكتابتها في الدفتر.",
+                hint: "الضمير She نستخدم معه الفعل المساعد is.",
+                questions: [
+                    { q: "Choose the correct answer: She ____ a smart student.", options: ["are", "is", "am"], correct: 1, explain: "مع الضمير She نستخدم is." },
+                    { q: "معنى كلمة (Teacher) باللغة العربية:", options: ["طبيب", "مهندس", "معلم / معلمة"], correct: 2, explain: "Teacher تعني معلم أو معلمة." }
+                ]
+            },
+            {
+                day: 5, subject: "دراسات إسلامية", color: "amber", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة درس التوحيد أو الفقه وحفظ الدليل المذكور في الدرس.",
+                hint: "التوحيد ينقسم إلى ثلاثة أقسام: الربوبية، الألوهية، الأسماء والصفات.",
+                questions: [
+                    { q: "إفراد الله تعالى بالعبادة يُسمى توحيد:", options: ["الربوبية", "الألوهية", "الأسماء والصفات"], correct: 1, explain: "توحيد الألوهية هو إفراد الله بالعبادة." },
+                    { q: "كم عدد أركان الإسلام؟", options: ["4 أركان", "5 أركان", "6 أركان"], correct: 1, explain: "أركان الإسلام خمسة." }
+                ]
+            },
+            {
+                day: 6, subject: "اجتماعيات", color: "orange", maxPoints: 3, taskPoints: 1,
+                task: "قراءة درس المجموعة الشمسية أو الحضارات وحل سؤال التفكير في الكتاب.",
+                hint: "الأرض هي الكوكب الثالث من حيث البعد عن الشمس.",
+                questions: [
+                    { q: "أقرب كوكب إلى الشمس هو:", options: ["الأرض", "عطارد", "المريخ"], correct: 1, explain: "عطارد هو الأقرب للشمس." },
+                    { q: "تقع المملكة العربية السعودية في قارة:", options: ["آسيا", "أفريقيا", "أوروبا"], correct: 0, explain: "تقع في جنوب غرب قارة آسيا." }
+                ]
+            },
+            {
+                day: 7, subject: "مراجعة أسبوعية", color: "purple", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة سريعة لأصعب درس واجهتك فيه صعوبة خلال هذا الأسبوع.",
+                hint: "مضاعفات الرقم 3 دائماً يقبل مجموع أرقامها القسمة على 3.",
+                questions: [
+                    { q: "أي الأعداد التالية يقبل القسمة على 3؟", options: ["14", "21", "25"], correct: 1, explain: "21 ÷ 3 = 7" },
+                    { q: "What is the opposite of (Big)?", options: ["Tall", "Small", "Fast"], correct: 1, explain: "عكس Big (كبير) هو Small (صغير)." }
+                ]
+            },
+            {
+                day: 8, subject: "رياضيات", color: "blue", maxPoints: 3, taskPoints: 1,
+                task: "حل تمارين الأعداد الصحيحة والقيمة المطلقة في الكتاب.",
+                hint: "القيمة المطلقة تجعل أي عدد سالب عدداً موجباً دائماً.",
+                questions: [
+                    { q: "ما قيمة | -7 | ؟", options: ["-7", "0", "7"], correct: 2, explain: "القيمة المطلقة هي المسافة عن الصفر وتكون موجبة." },
+                    { q: "ناتج جمع: (-4) + (+4) يساوي:", options: ["0", "8", "-8"], correct: 0, explain: "العدد ومعكوسه الجمعي ناتجهما صفر." }
+                ]
+            },
+            {
+                day: 9, subject: "لغتي", color: "emerald", maxPoints: 3, taskPoints: 1,
+                task: "التدرب على كتابة الهمزة في أول الكلمة (همزة الوصل وهمزة القطع).",
+                hint: "اختبري الكلمة بوضع حرف (و) قبلها، إذا نُطقت الهمزة فهي همزة قطع.",
+                questions: [
+                    { q: "أي الكلمات التالية تبدأ بهمزة قطع؟", options: ["استخرج", "أحمد", "الكتاب"], correct: 1, explain: "أحمد اسم يبدأ بهمزة قطع." },
+                    { q: "كلمة (مدرسة) مختومة بـ:", options: ["تاء مفتوحة", "تاء مربوطة", "هاء"], correct: 1, explain: "تُنطق هاءً عند الوقف وتاءً عند الوصل." }
+                ]
+            },
+            {
+                day: 10, subject: "علوم", color: "teal", maxPoints: 3, taskPoints: 1,
+                task: "رسم أو مراجعة الفرق بين الحركة والسرعة في دفتر العلوم.",
+                hint: "السرعة = المسافة ÷ الزمن.",
+                questions: [
+                    { q: "إذا قطعت سيارة 100 كم في ساعتين، فما سرعتها؟", options: ["200 كم/س", "50 كم/س", "102 كم/س"], correct: 1, explain: "100 ÷ 2 = 50 كم/س." },
+                    { q: "القوة التي تعاكس حركة الأجسام هي:", options: ["الاحتكاك", "الجاذبية", "المغناطيسية"], correct: 0, explain: "الاحتكاك يبطئ حركة الأجسام." }
+                ]
+            },
+            {
+                day: 11, subject: "إنجليزي", color: "pink", maxPoints: 3, taskPoints: 1,
+                task: "كتابة 3 جمل بسيطة تصفين فيها يومك الدراسي باللغة الإنجليزية.",
+                hint: "جمع الكلمات العادية يكون بإضافة حرف s في نهايتها.",
+                questions: [
+                    { q: "What is the plural of (Book)?", options: ["Bookes", "Books", "Book"], correct: 1, explain: "نضيف s لتصبح Books." },
+                    { q: "ترجمة جملة (Good morning):", options: ["مساء الخير", "تصبح على خير", "صباح الخير"], correct: 2, explain: "Good morning تعني صباح الخير." }
+                ]
+            },
+            {
+                day: 12, subject: "دراسات إسلامية", color: "amber", maxPoints: 3, taskPoints: 1,
+                task: "حفظ الحديث الشريف المطلوب في درس الأسبوع أو مراجعة أحكام الطهارة.",
+                hint: "الماء الطهور هو الماء الباقي على أصل خلقته.",
+                questions: [
+                    { q: "كم عدد أركان الإيمان؟", options: ["5 أركان", "6 أركان", "7 أركان"], correct: 1, explain: "أركان الإيمان ستة." },
+                    { q: "أول ما يُحاسب عليه العبد يوم القيامة:", options: ["الصلاة", "الصيام", "الزكاة"], correct: 0, explain: "الصلاة هي عمود الدين." }
+                ]
+            },
+            {
+                day: 13, subject: "اجتماعيات", color: "orange", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة خطوط الطول ودوائر العرض على الخريطة في الكتاب.",
+                hint: "خط الاستواء يقسم الأرض إلى نصفين: شمالي وجنوبي.",
+                questions: [
+                    { q: "ما هو خط الطول الرئيسي؟", options: ["خط الاستواء", "خط غرينتش", "مدار السرطان"], correct: 1, explain: "خط غرينتش درجته صفر." },
+                    { q: "عدد فصول السنة الميلادية:", options: ["فصلان", "3 فصول", "4 فصول"], correct: 2, explain: "الصيف والشتاء والربيع والخريف." }
+                ]
+            },
+            {
+                day: 14, subject: "مراجعة أسبوعية", color: "purple", maxPoints: 3, taskPoints: 1,
+                task: "الاستعداد لتحدي منتصف الشهر بمراجعة أهم القوانين والمصطلحات.",
+                hint: "في الأعداد السالبة، العدد الأقرب للصفر هو الأكبر.",
+                questions: [
+                    { q: "أي العددين أكبر: -2 أم -9 ؟", options: ["-2", "-9", "متساويان"], correct: 0, explain: "-2 أقرب إلى الصفر من -9." },
+                    { q: "ما عاصمة المملكة العربية السعودية؟", options: ["جدة", "الرياض", "الدمام"], correct: 1, explain: "الرياض هي العاصمة." }
+                ]
+            },
+            // ==================== BOSS DAY 15 (8 POINTS) ====================
+            {
+                day: 15, subject: "🔥 تحدي منتصف الشهر", color: "rose", maxPoints: 8, taskPoints: 2, isBoss: true,
+                task: "مراجعة شاملة لنصف الشهر: تصفحي دفاترك لمواد الرياضيات والعلوم واللغتي لمدة 15 دقيقة.",
+                hint: "اقرئي كل سؤال بهدوء، فهذا التحدي عليه 8 درجات كاملة تعادل يومين ونصف!",
+                questions: [
+                    { q: "ما قيمة العبارة: 2 × (4 + 3) ؟", options: ["11", "14", "10"], correct: 1, explain: "الأقواس أولاً: 4+3=7 ثم 2×7=14." },
+                    { q: "السرعة = المسافة مقسومة على:", options: ["الكتلة", "الزمن", "الحجم"], correct: 1, explain: "قانون السرعة: المسافة ÷ الزمن." },
+                    { q: "Choose: They ____ happy today.", options: ["is", "are", "am"], correct: 1, explain: "الضمير They يأخذ are." }
+                ]
+            },
+            {
+                day: 16, subject: "رياضيات", color: "blue", maxPoints: 3, taskPoints: 1,
+                task: "حل واجب النسبة والتناسب في كتاب الرياضيات.",
+                hint: "النسبة هي مقارنة بين كميتين باستعمال القسمة.",
+                questions: [
+                    { q: "ما هي أبسط صورة للنسبة 4 : 8 ؟", options: ["1 : 2", "2 : 4", "4 : 1"], correct: 0, explain: "نقسم الطرفين على 4." },
+                    { q: "إذا كان 3 × س = 18 فإن س =", options: ["5", "6", "7"], correct: 1, explain: "3 × 6 = 18." }
+                ]
+            },
+            {
+                day: 17, subject: "لغتي", color: "emerald", maxPoints: 3, taskPoints: 1,
+                task: "التدرب على علامات الترقيم (الفاصلة، النقطة، علامة الاستفهام) في فقرة قصيرة.",
+                hint: "الفاصلة المنقوطة توضع بين جملتين إحداهما سبب للأخرى.",
+                questions: [
+                    { q: "أي علامة ترقيم توضع في نهاية السؤال؟", options: [".", "!", "؟"], correct: 2, explain: "علامة الاستفهام (؟)." },
+                    { q: "مفرد كلمة (مكتبات):", options: ["كتاب", "مكتبة", "كاتب"], correct: 1, explain: "مكتبة هي المفرد." }
+                ]
+            },
+            {
+                day: 18, subject: "علوم", color: "teal", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة درس خواص المادة (الصلبة، السائلة، الغازية).",
+                hint: "المادة الغازية ليس لها شكل محدد ولا حجم محدد.",
+                questions: [
+                    { q: "تحوّل الماء من الحالة السائلة إلى الغازية يُسمى:", options: ["التجمد", "التبخر", "التكثف"], correct: 1, explain: "التبخر هو التحول إلى غاز." },
+                    { q: "أي مما يلي يُعد من المواد الصلبة؟", options: ["الحديد", "الأكسجين", "العصير"], correct: 0, explain: "الحديد مادة صلبة." }
+                ]
+            },
+            {
+                day: 19, subject: "إنجليزي", color: "pink", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة الأرقام والألوان باللغة الإنجليزية وحل الواجب.",
+                hint: "الأزرق هو Blue، والأصفر هو Yellow.",
+                questions: [
+                    { q: "What color is the sky?", options: ["Green", "Blue", "Red"], correct: 1, explain: "لون السماء أزرق Blue." },
+                    { q: "رقم (15) باللغة الإنجليزية هو:", options: ["Fifty", "Fifteen", "Five"], correct: 1, explain: "Fifteen تعني 15." }
+                ]
+            },
+            {
+                day: 20, subject: "دراسات إسلامية", color: "amber", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة آداب المسجد والوضوء وحل أسئلة التقويم.",
+                hint: "الوضوء شرط من شروط صحة الصلاة.",
+                questions: [
+                    { q: "كم عدد الصلوات المفروضة في اليوم والليلة؟", options: ["3 صلوات", "5 صلوات", "7 صلوات"], correct: 1, explain: "خمس صلوات مفروضة." },
+                    { q: "صلاة الفجر كم ركعة؟", options: ["ركعتان", "3 ركعات", "4 ركعات"], correct: 0, explain: "صلاة الفجر ركعتان." }
+                ]
+            },
+            {
+                day: 21, subject: "اجتماعيات", color: "orange", maxPoints: 3, taskPoints: 1,
+                task: "قراءة درس رؤية المملكة 2030 وأبرز أهدافها.",
+                hint: "من محاور رؤية 2030: مجتمع حيوي، اقتصاد مزدهر، وطن طموح.",
+                questions: [
+                    { q: "أي مما يلي من محاور رؤية المملكة 2030؟", options: ["وطن طموح", "وطن صغير", "وطن واحد"], correct: 0, explain: "وطن طموح هو أحد المحاور الثلاثة." },
+                    { q: "أطول سورة في القرآن الكريم:", options: ["آل عمران", "البقرة", "النساء"], correct: 1, explain: "سورة البقرة." }
+                ]
+            },
+            {
+                day: 22, subject: "رياضيات", color: "blue", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة محيط المستطيل ومساحته مع حل مثالين.",
+                hint: "مساحة المستطيل = الطول × العرض.",
+                questions: [
+                    { q: "مستطيل طوله 5 سم وعرضه 3 سم، ما مساحته؟", options: ["8 سم²", "15 سم²", "16 سم²"], correct: 1, explain: "5 × 3 = 15 سم²." },
+                    { q: "ما هو 50% من العدد 40؟", options: ["10", "20", "30"], correct: 1, explain: "50% تعني النصف، ونصف الـ 40 هو 20." }
+                ]
+            },
+            {
+                day: 23, subject: "لغتي", color: "emerald", maxPoints: 3, taskPoints: 1,
+                task: "استخراج 3 أفعال ماضية و3 أفعال مضارعة من نص في كتاب لغتي.",
+                hint: "الفعل الماضي يدل على حدث وقع وانتهى في الزمن الماضي.",
+                questions: [
+                    { q: "الفعل في جملة (يكتبُ الطالبُ الدرسَ) هو فعل:", options: ["ماضٍ", "مضارع", "أمر"], correct: 1, explain: "يكتب فعل مضارع." },
+                    { q: "ضد كلمة (النور):", options: ["الضياء", "الظلام", "الصباح"], correct: 1, explain: "ضد النور هو الظلام." }
+                ]
+            },
+            {
+                day: 24, subject: "علوم", color: "teal", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة درس الصخور والمعادن وحل سؤال في الكتاب.",
+                hint: "المعادن مواد صلبة غير عضوية توجد في الطبيعة.",
+                questions: [
+                    { q: "أي مما يلي يُعد من مصادر الطاقة المتجددة؟", options: ["الشمس", "الفحم", "النفط"], correct: 0, explain: "الطاقة الشمسية متجددة ونظيفة." },
+                    { q: "الجهاز المسؤول عن ضخ الدم في الجسم:", options: ["المعدة", "القلب", "الرئتان"], correct: 1, explain: "القلب يضخ الدم." }
+                ]
+            },
+            {
+                day: 25, subject: "إنجليزي", color: "pink", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة أيام الأسبوع باللغة الإنجليزية وكتابتها بالترتيب.",
+                hint: "أيام الأسبوع تبدأ بحرف كبير (Capital letter).",
+                questions: [
+                    { q: "What day comes after Sunday?", options: ["Friday", "Monday", "Saturday"], correct: 1, explain: "بعد الأحد يأتي الإثنين Monday." },
+                    { q: "معنى كلمة (Family):", options: ["مدرسة", "عائلة", "صديق"], correct: 1, explain: "Family تعني عائلة." }
+                ]
+            },
+            {
+                day: 26, subject: "دراسات إسلامية", color: "amber", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة درس بر الوالدين وفضل الصدق في حياتنا.",
+                hint: "الصدق يهدي إلى البر، والبر يهدي إلى الجنة.",
+                questions: [
+                    { q: "من صفات الرسول صلى الله عليه وسلم قبل البعثة:", options: ["الصادق الأمين", "الشاعر", "التاجر فقط"], correct: 0, explain: "عُرف بالصادق الأمين." },
+                    { q: "نقول عند البدء بالطعام:", options: ["الحمد لله", "بسم الله", "ما شاء الله"], correct: 1, explain: "نسمي الله بقول بسم الله." }
+                ]
+            },
+            {
+                day: 27, subject: "اجتماعيات", color: "orange", maxPoints: 3, taskPoints: 1,
+                task: "تحديد موقع البحار التي تحيط بالمملكة العربية السعودية.",
+                hint: "البحر الأحمر يقع في الجهة الغربية للمملكة.",
+                questions: [
+                    { q: "يحد المملكة من جهة الشرق:", options: ["البحر الأحمر", "الخليج العربي", "المحيط الهندي"], correct: 1, explain: "الخليج العربي شرقاً." },
+                    { q: "العملة الرسمية في المملكة العربية السعودية:", options: ["الدرهم", "الريال السعودي", "الدينار"], correct: 1, explain: "الريال السعودي." }
+                ]
+            },
+            {
+                day: 28, subject: "رياضيات", color: "blue", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة جدول الضرب سريعاً وحل مسألة قسمة مطولة.",
+                hint: "تذكري أن أي عدد يُضرب في الصفر يكون الناتج صفراً.",
+                questions: [
+                    { q: "ما ناتج: 9 × 8 ؟", options: ["64", "72", "81"], correct: 1, explain: "9 × 8 = 72." },
+                    { q: "مجموع زوايا المثلث يساوي:", options: ["90 درجة", "180 درجة", "360 درجة"], correct: 1, explain: "180 درجة دائماً." }
+                ]
+            },
+            {
+                day: 29, subject: "استعداد للنهائي", color: "purple", maxPoints: 3, taskPoints: 1,
+                task: "مراجعة خفيفة استعداداً لتحدي اليوم الأخير (اليوم 30) وتحقيق الجائزة!",
+                hint: "أنتِ بطلة، لم يبق إلا خطوة واحدة على خط النهاية! 🌟",
+                questions: [
+                    { q: "كم يوماً في التحدي الكامل؟", options: ["28 يوماً", "30 يوماً", "15 يوماً"], correct: 1, explain: "تحدي الـ 30 يوم للبطلات." },
+                    { q: "أفضل طريقة للنجاح والتفوق هي:", options: ["تأجيل الواجبات", "الالتزام اليومي والمذاكرة", "السهر الطويل"], correct: 1, explain: "الالتزام اليومي هو سر التفوق." }
+                ]
+            },
+            // ==================== BOSS DAY 30 (8 POINTS) ====================
+            {
+                day: 30, subject: "👑 التحدي النهائي", color: "gold", maxPoints: 8, taskPoints: 2, isBoss: true,
+                task: "تحدي الختام! اجمعي كل ما تعلمتيه هذا الشهر ورتبي مكتبك واستعدي للاحتفال.",
+                hint: "أجيبي بثقة وتركيز لتحصلي على العلامة الكاملة وتفوزي بالجائزة الكبرى! 💎",
+                questions: [
+                    { q: "ما قيمة: 5 + (10 ÷ 2) × 3 ؟", options: ["20", "22.5", "30"], correct: 0, explain: "القسمة أولاً: 10÷2=5، ثم الضرب 5×3=15، ثم الجمع +5 = 20." },
+                    { q: "أي الأجهزة التالية ينقل الأكسجين إلى الدم؟", options: ["الجهاز الهضمي", "الجهاز التنفسي", "الجهاز العصبي"], correct: 1, explain: "الجهاز التنفسي مسؤول عن الأكسجين." },
+                    { q: "Choose the correct sentence:", options: ["I loves school.", "I love school.", "I loving school."], correct: 1, explain: "مع الضمير I نستخدم الفعل Love بدون s." }
+                ]
+            }
+        ];
+
+        // ==================== STATE MANAGEMENT ====================
+        const STORAGE_KEY = "challenge_30_days_jojo_v3";
+
+        let state = {
+            studentName: "جوجو",
+            completedDays: {}, // { [dayNumber]: { score, taskDone, answers, date, timestamp } }
+            hintsUsed: 0,
+            unlockAll: false,
+            bonusPoints: 0,
+            lastSessionDateKey: "" // YYYY-MM-DD when a day was submitted, preventing instant next-day unlock
+        };
+
+        let activeDay = null;
+        let hintUsedThisModal = false;
+
+        function getTodayDateKey() {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = String(now.getMonth() + 1).padStart(2, "0");
+            const d = String(now.getDate()).padStart(2, "0");
+            return `${y}-${m}-${d}`;
+        }
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.error("Failed to load state", e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error("Failed to save state", e);
+            }
+        }
+
+        // ==================== CALCULATIONS & DAY LOCKING ====================
+        function getTotalScore() {
+            let sum = Object.values(state.completedDays).reduce((acc, d) => acc + (d.score || 0), 0);
+            sum += (state.bonusPoints || 0);
+            return Math.min(100, Math.round(sum * 10) / 10);
+        }
+
+        function getStreak() {
+            let streak = 0;
+            for (let i = 1; i <= 30; i++) {
+                if (state.completedDays[i]) streak++;
+                else break;
+            }
+            return streak;
+        }
+
+        /**
+         * Determines the next uncompleted day that can be opened without parent override.
+         * After completing a day on a given calendar date (lastSessionDateKey), the subsequent
+         * uncompleted day remains locked on that same date so finishing Day 1 does not
+         * immediately unlock Day 2.
+         */
+        function getNextUnlockedDay() {
+            let firstUncompleted = null;
+            for (let i = 1; i <= 30; i++) {
+                if (!state.completedDays[i]) {
+                    firstUncompleted = i;
+                    break;
+                }
+            }
+            if (firstUncompleted === null) return null;
+
+            const todayKey = getTodayDateKey();
+            if (state.lastSessionDateKey && state.lastSessionDateKey === todayKey) {
+                return null;
+            }
+            return firstUncompleted;
+        }
+
+        function isDayAccessible(dayNum) {
+            if (state.completedDays[dayNum]) return true;
+            if (state.unlockAll) return true;
+            return getNextUnlockedDay() === dayNum;
+        }
+
+        function getRewardInfo(score) {
+            if (score >= 100) return { tier: "الذهبي", text: "شحن 2000 روبوكس 💎", badge: "مبروك وصلتِ للقمة! 🏆" };
+            if (score >= 90) return { tier: "الفضي", text: "100 ريال 💵", badge: `باقي ${Math.round((100 - score) * 10) / 10} درجة للـ 2000 روبوكس!` };
+            if (score >= 85) return { tier: "البرونزي", text: "50 ريال 🎁", badge: `باقي ${Math.round((90 - score) * 10) / 10} درجة للـ 100 ريال!` };
+            return { tier: "لا يوجد بعد", text: "واصلـي التقدم!", badge: `باقي ${Math.ceil(85 - score)} درجة للمستوى البرونزي (50 ريال)` };
+        }
+
+        function buildWhatsAppUrl(dayItem, dayScore) {
+            const totalScore = getTotalScore();
+            const message = 
+`🌟 تقرير تحدي الـ 30 يوم للبطلة ${state.studentName} 🌟
+📅 اليوم: ${dayItem.day} (${dayItem.subject})
+🔒 الحالة: موثق ومغلق
+✅ درجة اليوم: ${dayScore} من ${dayItem.maxPoints}
+🏆 المجموع التراكمي: ${totalScore} / 100
+📊 النسبة المئوية الحالية: ${totalScore}%`;
+            return `https://wa.me/?text=${encodeURIComponent(message)}`;
+        }
+
+        // ==================== UI RENDERING ====================
+        function renderDashboard() {
+            const totalScore = getTotalScore();
+            const completedCount = Object.keys(state.completedDays).length;
+            const hintsLeft = Math.max(0, 2 - state.hintsUsed);
+            const rewardInfo = getRewardInfo(totalScore);
+
+            document.getElementById("studentNameDisplay").textContent = state.studentName + " 🌟";
+            document.getElementById("totalScoreText").textContent = totalScore;
+            document.getElementById("totalPercentText").textContent = totalScore + "%";
+            document.getElementById("completedDaysText").textContent = completedCount;
+            document.getElementById("hintsLeftText").textContent = hintsLeft;
+            document.getElementById("streakText").textContent = getStreak();
+            document.getElementById("rewardsProgressBar").style.width = totalScore + "%";
+            document.getElementById("nextRewardBadge").textContent = rewardInfo.badge;
+
+            // Highlight achieved reward cards
+            const bronzeEl = document.getElementById("tierBronze");
+            const silverEl = document.getElementById("tierSilver");
+            const goldEl = document.getElementById("tierGold");
+
+            bronzeEl.className = "rounded-2xl p-3 border-2 text-center transition-all " + 
+                (totalScore >= 85 ? "border-amber-500 bg-amber-50 shadow-md scale-[1.02]" : "border-slate-200 bg-slate-50 opacity-80");
+            silverEl.className = "rounded-2xl p-3 border-2 text-center transition-all " + 
+                (totalScore >= 90 ? "border-slate-500 bg-slate-100 shadow-md scale-[1.02]" : "border-slate-200 bg-slate-50 opacity-80");
+            goldEl.className = "rounded-2xl p-3 border-2 text-center transition-all " + 
+                (totalScore >= 100 ? "border-yellow-500 bg-gradient-to-b from-yellow-50 to-amber-50 shadow-lg scale-[1.03]" : "border-slate-200 bg-slate-50 opacity-80");
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById("daysGrid");
+            grid.innerHTML = "";
+            const nextAvailableDay = getNextUnlockedDay();
+
+            const subjectColors = {
+                blue: "bg-blue-100 text-blue-700",
+                emerald: "bg-emerald-100 text-emerald-700",
+                teal: "bg-teal-100 text-teal-700",
+                pink: "bg-pink-100 text-pink-700",
+                amber: "bg-amber-100 text-amber-800",
+                orange: "bg-orange-100 text-orange-700",
+                purple: "bg-purple-100 text-purple-700",
+                rose: "bg-rose-100 text-rose-700",
+                gold: "bg-yellow-100 text-yellow-800"
+            };
+
+            challengesData.forEach(item => {
+                const record = state.completedDays[item.day];
+                const isCompleted = !!record;
+                const accessible = isDayAccessible(item.day);
+                const isLocked = !accessible;
+                const isCurrentAvailable = !isCompleted && (item.day === nextAvailableDay || (state.unlockAll && !isCompleted));
+
+                const card = document.createElement("div");
+                let cardClasses = "day-card relative rounded-2xl p-3.5 border-2 flex flex-col justify-between min-h-[125px] ";
+
+                if (isCompleted) {
+                    cardClasses += "bg-gradient-to-br from-emerald-50 to-white border-emerald-300 cursor-pointer shadow-sm";
+                } else if (item.isBoss && !isLocked) {
+                    cardClasses += "bg-gradient-to-br from-amber-50 via-pink-50 to-purple-50 border-amber-400 cursor-pointer shadow-md";
+                } else if (isCurrentAvailable) {
+                    cardClasses += "bg-white border-purple-500 ring-4 ring-purple-100 cursor-pointer shadow-md";
+                } else if (isLocked) {
+                    cardClasses += "locked-day bg-slate-100/70 border-slate-200 opacity-65 cursor-not-allowed";
+                } else {
+                    cardClasses += "bg-white border-slate-200 cursor-pointer shadow-sm";
+                }
+
+                card.className = cardClasses;
+                if (!isLocked) {
+                    card.onclick = () => openChallengeModal(item.day);
+                }
+
+                const badgeClass = subjectColors[item.color] || "bg-slate-100 text-slate-700";
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-1">
+                        <span class="text-sm font-black ${isCompleted ? 'text-emerald-700' : isCurrentAvailable ? 'text-purple-700' : 'text-slate-700'}">
+                            اليوم ${item.day}
+                        </span>
+                        ${isCompleted 
+                            ? `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-sm" title="موثق ومغلق"><i class="fa-solid fa-lock"></i></span>`
+                            : isLocked 
+                                ? `<span class="text-slate-400 text-xs"><i class="fa-solid fa-lock"></i></span>`
+                                : isCurrentAvailable
+                                    ? `<span class="px-2 py-0.5 rounded-full bg-purple-600 text-white text-[10px] font-bold animate-pulse">متاح</span>`
+                                    : item.isBoss ? `<span class="text-amber-500 text-sm"><i class="fa-solid fa-crown"></i></span>` : ``
+                        }
+                    </div>
+
+                    <div class="my-2">
+                        <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${badgeClass}">
+                            ${item.subject}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] font-bold">
+                        <span class="text-slate-500">${item.maxPoints} درجات</span>
+                        ${isCompleted 
+                            ? `<span class="text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full font-black">${record.score}/${item.maxPoints} • موثق</span>`
+                            : `<span class="${isLocked ? 'text-slate-400' : 'text-purple-600'}">${isLocked ? 'مغلق' : 'ابدئي الآن ←'}</span>`
+                        }
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+        }
+
+        // ==================== PIN PROTECTION LOGIC ====================
+        function openPinModal() {
+            document.getElementById("parentPinInput").value = "";
+            document.getElementById("pinErrorMsg").classList.add("hidden");
+            const modal = document.getElementById("pinModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            setTimeout(() => document.getElementById("parentPinInput").focus(), 100);
+        }
+
+        function closePinModal() {
+            const modal = document.getElementById("pinModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function verifyParentPin() {
+            const entered = document.getElementById("parentPinInput").value.trim();
+            if (entered === PARENT_PIN) {
+                closePinModal();
+                openParentModal();
+            } else {
+                document.getElementById("pinErrorMsg").classList.remove("hidden");
+                document.getElementById("parentPinInput").value = "";
+                document.getElementById("parentPinInput").focus();
+            }
+        }
+
+        // ==================== CHALLENGE MODAL LOGIC ====================
+        function openChallengeModal(dayNum) {
+            if (!isDayAccessible(dayNum)) return;
+
+            const item = challengesData.find(d => d.day === dayNum);
+            if (!item) return;
+
+            activeDay = item;
+            hintUsedThisModal = false;
+            const record = state.completedDays[dayNum];
+            const isLockedAndDocumented = !!record;
+
+            document.getElementById("modalDayBadge").textContent = item.day;
+            document.getElementById("modalSubjectBadge").textContent = item.subject;
+            document.getElementById("modalPointsBadge").textContent = `${item.maxPoints} درجات`;
+            document.getElementById("modalTitle").textContent = item.isBoss ? `تحدي اليوم ${item.day} (مضاعف النقاط!)` : `تحدي اليوم ${item.day}`;
+            document.getElementById("modalTaskText").textContent = item.task;
+            document.getElementById("taskPointsLabel").textContent = `(+${item.taskPoints} ${item.taskPoints === 1 ? 'درجة' : 'درجات'})`;
+
+            const taskCheckbox = document.getElementById("taskCompletedCheckbox");
+            const taskLabel = document.getElementById("taskCheckboxLabel");
+            taskCheckbox.checked = record ? record.taskDone : false;
+            taskCheckbox.disabled = isLockedAndDocumented;
+            taskLabel.classList.toggle("opacity-75", isLockedAndDocumented);
+            taskLabel.classList.toggle("cursor-not-allowed", isLockedAndDocumented);
+
+            // Lock badge & submit button state
+            const lockBadge = document.getElementById("modalLockBadge");
+            const submitBtn = document.getElementById("submitChallengeBtn");
+            const hintBtn = document.getElementById("useHintBtn");
+
+            if (isLockedAndDocumented) {
+                lockBadge.classList.remove("hidden");
+                submitBtn.classList.add("hidden");
+                hintBtn.disabled = true;
+                hintBtn.classList.add("opacity-50");
+            } else {
+                lockBadge.classList.add("hidden");
+                submitBtn.classList.remove("hidden");
+                const hintsLeft = Math.max(0, 2 - state.hintsUsed);
+                document.getElementById("modalHintsLeft").textContent = hintsLeft;
+                hintBtn.disabled = hintsLeft === 0;
+                hintBtn.classList.toggle("opacity-50", hintsLeft === 0);
+            }
+
+            document.getElementById("hintBox").classList.add("hidden");
+
+            // Render questions
+            const quizContainer = document.getElementById("quizContainer");
+            quizContainer.innerHTML = "";
+            const quizTotalPoints = item.maxPoints - item.taskPoints;
+            const pointsPerQ = (quizTotalPoints / item.questions.length);
+
+            item.questions.forEach((qObj, qIdx) => {
+                const qCard = document.createElement("div");
+                qCard.className = "p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5";
+
+                let optionsHtml = qObj.options.map((opt, optIdx) => {
+                    const checkedAttr = (record && record.answers && record.answers[qIdx] === optIdx) ? "checked" : "";
+                    const disabledAttr = isLockedAndDocumented ? "disabled" : "";
+                    return `
+                        <label class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-200 ${isLockedAndDocumented ? 'cursor-not-allowed opacity-85' : 'cursor-pointer hover:border-purple-400'} transition">
+                            <input type="radio" name="q_${qIdx}" value="${optIdx}" ${checkedAttr} ${disabledAttr} class="w-4 h-4 accent-purple-600 cursor-pointer">
+                            <span class="text-sm font-semibold text-slate-700">${opt}</span>
+                        </label>
+                    `;
+                }).join("");
+
+                let explainHtml = "";
+                if (isLockedAndDocumented && record.answers) {
+                    const userAns = record.answers[qIdx];
+                    const isCorrect = userAns === qObj.correct;
+                    const expClass = isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800";
+                    const iconClass = isCorrect ? "fa-check-circle" : "fa-circle-xmark";
+                    const statusText = isCorrect
+                        ? `إجابة صحيحة! ${qObj.explain}`
+                        : `الإجابة الصحيحة: "${qObj.options[qObj.correct]}" — ${qObj.explain}`;
+                    explainHtml = `<div id="explain_${qIdx}" class="text-xs font-bold p-2 rounded-lg mt-2 ${expClass}"><i class="fa-solid ${iconClass} ml-1"></i> ${statusText}</div>`;
+                } else {
+                    explainHtml = `<div id="explain_${qIdx}" class="hidden text-xs font-bold p-2 rounded-lg mt-2"></div>`;
+                }
+
+                qCard.innerHTML = `
+                    <div class="flex items-start justify-between gap-2">
+                        <p class="text-sm font-extrabold text-slate-800">${qIdx + 1}. ${qObj.q}</p>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700 shrink-0">${pointsPerQ} د</span>
+                    </div>
+                    <div class="space-y-2">${optionsHtml}</div>
+                    ${explainHtml}
+                `;
+                quizContainer.appendChild(qCard);
+            });
+
+            // Feedback box & WhatsApp share button
+            const feedbackBox = document.getElementById("resultFeedbackBox");
+            if (isLockedAndDocumented) {
+                feedbackBox.className = "p-4 rounded-2xl border bg-emerald-50 border-emerald-200 text-emerald-900 text-center space-y-2";
+                document.getElementById("resultEmoji").textContent = "🔒";
+                document.getElementById("resultTitle").textContent = `اختبار اليوم موثق ومغلق (${record.score} / ${item.maxPoints})`;
+                document.getElementById("resultDetails").textContent = "تم اعتماد الدرجة ولا يمكن إعادة محاولة هذا اليوم. يمكنك إرسال النتيجة لولي الأمر عبر واتساب.";
+                document.getElementById("resultTimestamp").textContent = record.timestamp ? `تاريخ التوثيق: ${record.timestamp}` : "";
+                document.getElementById("whatsappShareBtn").href = buildWhatsAppUrl(item, record.score);
+                feedbackBox.classList.remove("hidden");
+            } else {
+                feedbackBox.classList.add("hidden");
+            }
+
+            const modal = document.getElementById("challengeModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeChallengeModal() {
+            const modal = document.getElementById("challengeModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            activeDay = null;
+        }
+
+        function useHintCard() {
+            if (!activeDay || hintUsedThisModal || state.completedDays[activeDay.day]) return;
+            const hintsLeft = 2 - state.hintsUsed;
+            if (hintsLeft <= 0) return;
+
+            state.hintsUsed += 1;
+            hintUsedThisModal = true;
+            saveState();
+            renderDashboard();
+
+            document.getElementById("modalHintsLeft").textContent = Math.max(0, 2 - state.hintsUsed);
+            document.getElementById("hintText").textContent = activeDay.hint;
+            document.getElementById("hintBox").classList.remove("hidden");
+            document.getElementById("useHintBtn").disabled = true;
+            document.getElementById("useHintBtn").classList.add("opacity-50");
+        }
+
+        function submitDayChallenge() {
+            if (!activeDay) return;
+            // Prevent re-submitting an already documented and locked day
+            if (state.completedDays[activeDay.day]) return;
+
+            const taskDone = document.getElementById("taskCompletedCheckbox").checked;
+            let dayScore = taskDone ? activeDay.taskPoints : 0;
+
+            const quizTotalPoints = activeDay.maxPoints - activeDay.taskPoints;
+            const pointsPerQ = quizTotalPoints / activeDay.questions.length;
+            let answers = [];
+
+            activeDay.questions.forEach((qObj, qIdx) => {
+                const selected = document.querySelector(`input[name="q_${qIdx}"]:checked`);
+                const val = selected ? parseInt(selected.value) : null;
+                answers.push(val);
+
+                const explainEl = document.getElementById(`explain_${qIdx}`);
+                explainEl.classList.remove("hidden");
+
+                if (val === qObj.correct) {
+                    dayScore += pointsPerQ;
+                    explainEl.className = "text-xs font-bold p-2 rounded-lg mt-2 bg-emerald-100 text-emerald-800";
+                    explainEl.innerHTML = `<i class="fa-solid fa-check-circle ml-1"></i> إجابة صحيحة! ${qObj.explain}`;
+                } else {
+                    explainEl.className = "text-xs font-bold p-2 rounded-lg mt-2 bg-rose-100 text-rose-800";
+                    explainEl.innerHTML = `<i class="fa-solid fa-circle-xmark ml-1"></i> الإجابة الصحيحة: "${qObj.options[qObj.correct]}" — ${qObj.explain}`;
+                }
+
+                // Disable radio inputs after submission
+                document.querySelectorAll(`input[name="q_${qIdx}"]`).forEach(inp => {
+                    inp.disabled = true;
+                });
+            });
+
+            // Disable task checkbox and hint button after submission
+            document.getElementById("taskCompletedCheckbox").disabled = true;
+            document.getElementById("taskCheckboxLabel").classList.add("opacity-75", "cursor-not-allowed");
+            document.getElementById("useHintBtn").disabled = true;
+            document.getElementById("useHintBtn").classList.add("opacity-50");
+            document.getElementById("submitChallengeBtn").classList.add("hidden");
+            document.getElementById("modalLockBadge").classList.remove("hidden");
+
+            dayScore = Math.round(dayScore * 10) / 10;
+            const nowStr = new Date().toLocaleString("ar-SA");
+
+            // Document & lock the day in state, and record today's session key so next day does not unlock immediately
+            state.completedDays[activeDay.day] = {
+                score: dayScore,
+                taskDone,
+                answers,
+                date: new Date().toLocaleDateString("ar-SA"),
+                timestamp: nowStr
+            };
+            state.lastSessionDateKey = getTodayDateKey();
+            saveState();
+
+            // Update dashboard & grid
+            renderDashboard();
+            renderGrid();
+
+            // Show feedback & WhatsApp Share button
+            const feedbackBox = document.getElementById("resultFeedbackBox");
+            const isPerfect = dayScore === activeDay.maxPoints;
+            feedbackBox.className = `p-4 rounded-2xl border text-center space-y-2 ${isPerfect ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-amber-50 border-amber-300 text-amber-900'}`;
+            document.getElementById("resultEmoji").textContent = isPerfect ? "🎉🔒" : "🌟🔒";
+            document.getElementById("resultTitle").textContent = isPerfect
+                ? `تم التوثيق والإغلاق! درجة كاملة (${dayScore}/${activeDay.maxPoints})`
+                : `تم التوثيق والإغلاق! درجتك لليوم: ${dayScore} من ${activeDay.maxPoints}`;
+            document.getElementById("resultDetails").textContent = "تم اعتماد الدرجة وإغلاق اختبار اليوم. أرسلي النتيجة لولي الأمر الآن عبر واتساب.";
+            document.getElementById("resultTimestamp").textContent = `تاريخ التوثيق: ${nowStr}`;
+            document.getElementById("whatsappShareBtn").href = buildWhatsAppUrl(activeDay, dayScore);
+            feedbackBox.classList.remove("hidden");
+
+            feedbackBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+            if (dayScore >= activeDay.maxPoints * 0.66 && typeof confetti === "function") {
+                confetti({
+                    particleCount: isPerfect ? 120 : 60,
+                    spread: 70,
+                    origin: { y: 0.6 }
+                });
+            }
+        }
+
+        // ==================== PARENT MODE MODAL ====================
+        function openParentModal() {
+            document.getElementById("parentStudentNameInput").value = state.studentName;
+            document.getElementById("unlockAllToggle").checked = state.unlockAll;
+            document.getElementById("bonusPointsInput").value = state.bonusPoints || 0;
+            document.getElementById("resetConfirmBox").classList.add("hidden");
+
+            const tbody = document.getElementById("parentReportTableBody");
+            tbody.innerHTML = "";
+            challengesData.forEach(item => {
+                const rec = state.completedDays[item.day];
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="p-2 font-bold">اليوم ${item.day}</td>
+                    <td class="p-2 text-slate-600">${item.subject}</td>
+                    <td class="p-2 font-bold ${rec ? 'text-emerald-700' : 'text-slate-400'}">${rec ? `${rec.score}/${item.maxPoints}` : `-/${item.maxPoints}`}</td>
+                    <td class="p-2">${rec ? '<span class="text-emerald-600 font-bold">موثق ومغلق</span>' : '<span class="text-slate-400">غير منجز</span>'}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            const modal = document.getElementById("parentModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeParentModal() {
+            const modal = document.getElementById("parentModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function saveStudentName() {
+            const val = document.getElementById("parentStudentNameInput").value.trim();
+            if (val) {
+                state.studentName = val;
+                saveState();
+                renderDashboard();
+            }
+        }
+
+        function toggleUnlockAll(checked) {
+            state.unlockAll = checked;
+            saveState();
+            renderGrid();
+        }
+
+        function saveBonusPoints() {
+            const val = parseInt(document.getElementById("bonusPointsInput").value) || 0;
+            state.bonusPoints = Math.max(0, Math.min(20, val));
+            saveState();
+            renderDashboard();
+        }
+
+        function askResetConfirmation() {
+            document.getElementById("resetConfirmBox").classList.remove("hidden");
+        }
+
+        function confirmResetProgress() {
+            state.completedDays = {};
+            state.hintsUsed = 0;
+            state.bonusPoints = 0;
+            state.lastSessionDateKey = "";
+            saveState();
+            renderDashboard();
+            renderGrid();
+            closeParentModal();
+        }
+
+        // ==================== CERTIFICATE MODAL ====================
+        function openCertificateModal() {
+            const score = getTotalScore();
+            const reward = getRewardInfo(score);
+            document.getElementById("certStudentName").textContent = state.studentName;
+            document.getElementById("certScore").textContent = `${score} / 100 (${score}%)`;
+            document.getElementById("certReward").textContent = reward.text;
+
+            const modal = document.getElementById("certificateModal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+
+            if (score >= 85 && typeof confetti === "function") {
+                confetti({ particleCount: 150, spread: 90, origin: { y: 0.5 } });
+            }
+        }
+
+        function closeCertificateModal() {
+            const modal = document.getElementById("certificateModal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        // ==================== INIT ====================
+        window.onload = () => {
+            loadState();
+            renderDashboard();
+            renderGrid();
+        };
+    </script>
+</body>
+</html>
